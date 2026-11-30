@@ -70,7 +70,7 @@
 
 ### [38:00 – 44:00] Slajdy 25, 26, 27: Špilberk, Light Revisited a divák střelec
 - **Slajd 25:** Transport 67 kg beden přes oceán (`crates.txt`).
-- **Slajd 26:** Výstava Špilberk (podzim 2016, retrospektiva *Mystery of Memory*). Autonomie 8 hodin denně bez dozoru (`run.sh`). Instalace **Light Revisited – Noisefields**: prostorový rozklad šumu speciálními **dichroickými zrcadly (každé propouští 1/3 viditelného spektra RGB)**.
+- **Slajd 26:** Výstava Špilberk (podzim 2016, retrospektiva *Mystery of Memory*). Autonomie 8 hodin denně bez dozoru (`run.sh`). Instalace **Light Revisited – Noisefields**: prostorový rozklad šumu speciálními **dichroickými zrcadly (každé propouští 1/3 viditelného spektra RGB)**. V sálech hradu stroje a světelné totemy působily jako **„elektroničtí bohové“** — zhmotnění pionýrské éry, kdy Vašulkovi „ukradli oheň“ armádní a televizní technice.
 - **Slajd 27:** Roland MIDI pad. Divák udeří $\rightarrow$ písty syčí, clony padají, video skáče. Divák se stává součástí zbraňového aparátu.
 
 ### [44:00 – 50:00] Slajd 28: Epilog & Záchrana na Islandu

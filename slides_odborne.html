@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRIENDLY FIRE — odborná verze: UNICOM, forenze, emulace time-based media</title>
+<style>
+  :root {
+    --bg-color: #0d0f12;
+    --slide-bg: #14181d;
+    --text-color: #e2e8f0;
+    --text-dim: #94a3b8;
+    --accent: #f59e0b;
+    --accent-red: #ef4444;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --border-color: #272f38;
+    --code-bg: #090b0e;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "IBM Plex Mono", "SF Mono", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-sans);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #deck {
+    position: relative;
+    width: 92vw;
+    max-width: 1400px;
+    height: 88vh;
+    max-height: 840px;
+    background-color: var(--slide-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 2.6rem 3.4rem;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .slide.active { display: flex; }
+
+  .slide-header {
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.7rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+
+  .slide-category {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+
+  .slide-num {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  h1.slide-title {
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.2;
+    margin-top: 0.3rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    font-size: 1.08rem;
+    line-height: 1.55;
+    color: var(--text-color);
+  }
+
+  p { margin-bottom: 0.5rem; }
+  strong { color: #fff; }
+  em { color: var(--text-dim); }
+
+  .highlight { color: var(--accent); font-weight: 600; }
+  .highlight-cyan { color: var(--accent-cyan); font-weight: 600; }
+  .highlight-red { color: var(--accent-red); font-weight: 600; }
+
+  blockquote {
+    border-left: 4px solid var(--accent);
+    padding: 0.9rem 1.5rem;
+    margin: 0.6rem 0;
+    font-style: italic;
+    color: #cbd5e1;
+    background: rgba(245, 158, 11, 0.05);
+    border-radius: 0 6px 6px 0;
+  }
+
+  blockquote cite {
+    display: block;
+    font-style: normal;
+    font-size: 0.9rem;
+    color: var(--accent);
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: start; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.2rem; align-items: start; }
+
+  .card {
+    background: var(--code-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+  }
+
+  .card h3 {
+    font-size: 1.05rem;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    font-family: var(--font-mono);
+  }
+
+  ul { list-style-type: none; padding-left: 0; }
+  ul li { position: relative; padding-left: 1.4rem; margin-bottom: 0.45rem; }
+  ul li::before { content: "■"; position: absolute; left: 0; color: var(--accent); font-size: 0.75rem; top: 0.22rem; }
+  ol { padding-left: 1.4rem; }
+  ol li { margin-bottom: 0.45rem; }
+
+  pre, code { font-family: var(--font-mono); }
+  code { color: var(--accent-green); font-size: 0.92em; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border-color);
+    padding: 0.9rem 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.87rem;
+    line-height: 1.45;
+    color: var(--text-color);
+  }
+  pre code { color: var(--text-color); }
+
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    font-family: var(--font-mono);
+  }
+  table.data th {
+    text-align: left;
+    color: var(--accent);
+    border-bottom: 2px solid var(--border-color);
+    padding: 0.45rem 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.8rem;
+  }
+  table.data td {
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: top;
+  }
+
+  .img-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--code-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.75rem;
+  }
+  .img-frame img { max-width: 100%; max-height: 400px; object-fit: contain; border-radius: 4px; }
+  .img-caption { font-size: 0.82rem; color: var(--text-dim); font-family: var(--font-mono); margin-top: 0.5rem; text-align: center; }
+
+  .audio-player-box {
+    background: rgba(6, 182, 212, 0.08);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 6px;
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+  .audio-player-box audio { width: 100%; filter: invert(0.9) hue-rotate(180deg); }
+
+  #controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 92vw;
+    max-width: 1400px;
+    margin-top: 0.8rem;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+  }
+
+  .nav-btn {
+    background: var(--slide-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 0.4rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: var(--accent); color: #000; border-color: var(--accent); }
+
+  #progress-bar { position: absolute; bottom: 0; left: 0; height: 4px; background: var(--accent); transition: width 0.3s ease; }
+
+  .title-hero {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .title-hero h1 { font-size: 3.6rem; color: #fff; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+  .title-hero .subtitle { font-size: 1.35rem; color: var(--accent); font-family: var(--font-mono); margin-bottom: 2rem; max-width: 80%; }
+  .title-hero .meta { font-size: 1.05rem; color: var(--text-dim); line-height: 1.8; }
+
+  .stamp {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .note { font-size: 0.85rem; color: var(--text-dim); }
+  .note-accent { font-size: 0.85rem; color: var(--accent); }
+  .note-red { font-size: 0.85rem; color: var(--accent-red); font-weight: 600; }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="deck">
+  <div id="progress-bar"></div>
+
+  <!-- 1: Title -->
+  <div class="slide active">
+    <div class="title-hero">
+      <span class="stamp">Odborná verze // pro konservátory, archiváře a systémové inženýry</span>
+      <h1>FRIENDLY FIRE</h1>
+      <div class="subtitle">Technická genealogie, forenzní rekonstrukce a emulace time-based media</div>
+      <div class="meta">
+        <strong>Kryštof Pešek (kof)</strong><br>
+        Santa Fe 2016 &rarr; Špilberk 2016 &middot; Listopad 2026<br><br>
+        <span style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--accent);">Předpokládá se znalost POSIX, C a sériových sběrnic. &mdash; šipky &larr; &rarr;, mezerník, F = fullscreen</span><br>
+        <span style="font-family: var(--font-mono); font-size: 0.9rem; color: var(--text-dim);">--τέχνη &amp; kof</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: The Brotherhood -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">I. Cyklus The Brotherhood</div><div class="slide-num">02 / 27</div></div>
+    <h1 class="slide-title">The Brotherhood (1990–1998): šest stolů, jeden systém</h1>
+    <div class="slide-content">
+      <p>Premiéra: <strong>NTT InterCommunication Center, Tokio, podzim 1998</strong> &mdash; jediné úplné uvedení cyklu vůbec, za života Woodyho Vašulky. Jednotlivé stoly vznikaly v <strong>různých letech</strong> v rozmezí 1990&ndash;1998, postupně, nikoli jako jeden synchronizovaný soubor.</p>
+      <table class="data">
+        <thead><tr><th>Stůl</th><th>Uzel v <code>backup_all/</code></th><th>Technické tělo</th></tr></thead>
+        <tbody>
+          <tr><td>T1 Translocations</td><td><code>rails</code></td><td>plotr 17&times;17, XY kamery, 20 ft kolejnice</td></tr>
+          <tr><td>T2 Automata</td><td><code>automata</code></td><td>RPT gyroskop, krychle 10&times;10&times;10 ft</td></tr>
+          <tr><td>T3 Friendly Fire</td><td><code>fire</code></td><td>optický dělič, 5 pláten, 6 monitorů, PAD-5, LaserDisc</td></tr>
+          <tr><td>T4 Stealth</td><td><code>picdd</code> + <code>rails</code></td><td>tankové sedadlo, laser, wafer stroj</td></tr>
+          <tr><td>T5 Scribe</td><td><code>scribe</code></td><td>pneumatické rameno, OCR, světelné pero</td></tr>
+          <tr><td>T6 The Maiden</td><td><code>maiden</code></td><td>operační stůl, 12 solenoidů, el. housle</td></tr>
+        </tbody>
+      </table>
+      <p class="note-accent">Dochovaná technická dokumentace se vztahuje <strong>pouze k T3</strong>; ostatní stoly jsou zde systémovým kontextem.</p>
+    </div>
+  </div>
+
+  <!-- 3: Santa Fe -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">I. Expedice Santa Fe</div><div class="slide-num">03 / 27</div></div>
+    <h1 class="slide-title">Santa Fe 2016: kde se co našlo</h1>
+    <div class="slide-content">
+      <p>Mise 15.&nbsp;7.&ndash;2.&nbsp;8.&nbsp;2016; tři lokality vzdálené asi 15 minut jízdy.</p>
+      <div class="grid-3">
+        <div class="card"><h3>1. Rodeo Road</h3><p>Pronajatý sklad: hliníková konstrukce stolu, většina funkčních dílů (pneumatika, MIDI kontrolér, řídící deska), bedny z Tokia 1998 a <strong>plotnový disk i386 s Linuxem</strong>. Hlavní riziko: zaměnit díly s ostatními pěti stoly.</p></div>
+        <div class="card"><h3>2. Ruffina Street</h3><p>Stará tovární hala: původní projekční plátna, kompresor, dočasná montážní dílna, zkušební provoz a noční ladění kódu. Sem se soustředila kompletace celého stolu.</p></div>
+        <div class="card"><h3>3. Agua Fria Road</h3><p>Dům Vašulkových: originální video na prokládaném NTSC DV, MIDI převodníky, chybějící kabely a archiv magnetických pásků. Steina zde zpřístupnila svou „živou paměť“.</p></div>
+      </div>
+      <blockquote>„Každý den začínal kávou na Agua Fria a končil v noci na Ruffina Street syčením vzduchu.“</blockquote>
+    </div>
+  </div>
+
+  <!-- 4: Inventář -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">I. Inventář nálezu</div><div class="slide-num">04 / 27</div></div>
+    <h1 class="slide-title">Inventář nálezu a technický stav</h1>
+    <div class="slide-content">
+      <table class="data">
+        <thead><tr><th>Nález</th><th>Stav v roce 2016</th><th>Důsledek pro restauraci</th></tr></thead>
+        <tbody>
+          <tr><td>HDD i386 / Linux 2.0.x</td><td>čitelný</td><td><code>ddrescue</code> &rarr; QEMU</td></tr>
+          <tr><td>Opto 22 reléová deska</td><td>shořelá</td><td>Arduino + SSR</td></tr>
+          <tr><td>LaserDisc + disky</td><td>přehrávač existoval, nosič ztracen</td><td>RPi + H.264</td></tr>
+          <tr><td>Pneumatika, písty</td><td>zatuhlé pouštním prachem</td><td>vyčištění, původní díly zachovány</td></tr>
+          <tr><td>Carousel 35 mm</td><td>funkční, ale lampa odchází</td><td>riziko pro 8 h provoz</td></tr>
+          <tr><td><code>PITT.TXT</code></td><td>mezi útržky dokumentace</td><td>partitura smyčky 922 s</td></tr>
+          <tr><td>Přepravní bedny</td><td>3 ks, celkem 67 kg</td><td>Albuquerque &rarr; Brno</td></tr>
+        </tbody>
+      </table>
+      <p class="note-red"><strong>Riziko:</strong> lampa Carouselu odchází, náhrada těžko dostupná &mdash; pro 8 h provoz nevhodná.</p>
+    </div>
+  </div>
+
+  <!-- 5: Metoda -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">I. Metoda</div><div class="slide-num">05 / 27</div></div>
+    <h1 class="slide-title">Živí autoři jako pramen</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Nešlo o uzavřenou dokumentaci, ale o <strong>zdlouhavé sondování kusých stop</strong>: bedny, útržky poznámek, kabely.</li>
+          <li><strong>Woody</strong> znal inženýrskou logiku pístů; cesty v souborovém systému se mu ztrácely.</li>
+          <li><strong>Steina</strong> = živý index: věděla, která optika je v které krabici a co chybí.</li>
+          <li>Kontakt na <strong>technický tým</strong> (zejm. <strong>Bruce Hamilton</strong>) doplnil detaily, jež dokumentace nezachytila.</li>
+          <li>Živý autor může dílo po 18 letech <strong>změnit</strong>; dokumentace jen konstatuje.</li>
+        </ul></div>
+        <div>
+          <div class="img-frame">
+            <img src="assets/steina_a_woody_2016.jpg" alt="Steina a Woody Vašulkovi">
+            <div class="img-caption">Steina a Woody Vašulkovi, Santa Fe 2016</div>
+          </div>
+          <div class="card"><h3>Dokumentace vs. živý pramen</h3>
+            <p>Heinen (2014): <em>The Brotherhood</em> vznikla z <em>Automaty</em>, šest „movements"; <strong>jedinou úplnou sestavu</strong> zachytilo Tokio 1998. Neříká však, <em>jak</em> se stroj choval.</p>
+          </div>
+        </div>
+      </div>
+      <p class="note">Pramen: Joey Heinen, <em>Archiving The Brotherhood: Proposing a Technical Genealogy for Time-Based Works</em>. MA thesis, MIAP, New York University, 2014.<br>
+        Celý rozhovor 2016: <a href="https://archive.org/details/vasulkasInterview2016" target="_blank" rel="noopener">archive.org/details/vasulkasInterview2016</a></p>
+    </div>
+  </div>
+
+  <!-- 6: Teze -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">II. Teze</div><div class="slide-num">06 / 27</div></div>
+    <h1 class="slide-title">Co přesně rekonstruujeme</h1>
+    <div class="slide-content">
+      <blockquote style="font-size:1.1rem;"><strong>Autenticita instalace není vlastnost nosiče, ale schopnost reprodukovat choreografii vztahů mezi signálem, strojem a divákem.</strong> Nosič je zaměnitelný; <em>timing</em> a sémantika protokolu nikoli.</blockquote>
+      <div class="grid-3">
+        <div class="card"><h3>Hardware</h3><p>Mechanika, pneumatika, optika, relé. Fyzická náhrada pokud možno v původním boxu.</p></div>
+        <div class="card"><h3>Software</h3><p>Démoni, protokoly, bitové masky. Emulace před migrací; zdrojový kód jako primární pramen.</p></div>
+        <div class="card"><h3>Partitura</h3><p><code>PITT.TXT</code>, časové konstanty, větvení. Bez ní je i funkční stroj pouze atrapou.</p></div>
+      </div>
+      <p class="note">Pramen: Joey Heinen, <em>Archiving The Brotherhood: Proposing a Technical Genealogy for Time-Based Works</em>. MA thesis, MIAP, New York University, 2014 (86 s.).</p>
+    </div>
+  </div>
+
+  <!-- 6: Tři generace -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">III. Řídicí systém</div><div class="slide-num">07 / 27</div></div>
+    <h1 class="slide-title">Tři generace řídicího systému</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li><strong>INTERCOM</strong> &rarr; <strong>MIDICOM</strong> &rarr; <strong>UNICOM</strong> (1996&ndash;1998).</li>
+          <li>Finální verze: distribuovaná architektura pro <strong>Linux/i386</strong>, jazyk C, autoři <strong>R. Gritzo</strong> a <strong>Bruce Hamilton</strong>.</li>
+          <li>Koncept <em>actoru</em>: malý klient, který posílá příkazy ovladačům a sdílí globální proměnné přes blackboard.</li>
+          <li>Uzel <code>jonah</code> jako centrála; samostatné uzly <code>automata</code>, <code>fire</code>, <code>maiden</code>, <code>rails</code>, <code>scribe</code>.</li>
+          <li>Dochovaná verze <code>actor132.c</code> z 20.&nbsp;5.&nbsp;1998, linkovaná s <code>libgdbm</code>.</li>
+        </ul></div>
+        <div class="card"><h3>Adresace v pramenech</h3>
+          <p>Původní skripty: <code>192.168.2.3</code> (logicdd), <code>192.168.2.14</code> (serialdd).<br>Pozdější dokumentace stolu 3: <code>10.5.1.15</code>.</p>
+          <p class="note">Poznámka: rozdíl adres je nutné chápat jako dvě fáze nasazení, ne jako chybu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7: Blackboard -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">III. Architektura UNICOM</div><div class="slide-num">08 / 27</div></div>
+    <h1 class="slide-title">UNICOM jako blackboard architektura</h1>
+    <div class="slide-content">
+      <table class="data">
+        <thead><tr><th>Démon</th><th>Port / device</th><th>Úloha</th></tr></thead>
+        <tbody>
+          <tr><td><code>logicdd101</code></td><td>9850</td><td>sdílená tabule: <code>%video_mode</code>, <code>%mnote</code>, <code>%mvel</code></td></tr>
+          <tr><td><code>mididd150</code></td><td>9800</td><td>MIDI události z Roland PAD-5, kanál 9</td></tr>
+          <tr><td><code>serialdd170</code></td><td>9900</td><td>RS-232 LaserDisc: seek, play, reverse</td></tr>
+          <tr><td><code>optodd</code> / <code>opto22dd</code></td><td>LPT / RS-422</td><td>relé Opto 22, clony, karusel</td></tr>
+          <tr><td><code>picdd210</code></td><td>sériová / TCP</td><td>krokové motory, PIC, RPT hlavice</td></tr>
+          <tr><td><code>actor1</code></td><td>klienti</td><td>choreografie, vzájemné <code>kill</code> podle PID</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li><code>CHANNEL.CFG</code> mapuje fyzické porty na UNIXová jména: <code>cua0</code> = COM1 (MIDI), <code>cua3</code> = COM4 (LaserDisc), <code>lp1</code> = LPT1 (OPTO). Jména jsou case-sensitive.</li>
+        <li>Od verze 1.1 aktér generuje <code>/var/run/actor.[jméno].pid</code> pro automatizované ukončování.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 8: DSL -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">III. DSL aktéru 1.1</div><div class="slide-num">09 / 27</div></div>
+    <h1 class="slide-title">DSL aktéru 1.1 (Gritzo, 5. 3. 1998)</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><pre><code>./actor1 -d1 -n table3_script -h 192.168.2.3 -p 9850 &lt;&lt; CONFIG
+localhost 0 immediate
+   init_delay 0
+   loop_delay 0
+   iterations 0
+   end
+   shell /bin/echo -n "\332" &gt;/dev/lp1
+   set video_mode 1
+   192.168.2.14 9900 :5se1801pl\r
+CONFIG</code></pre><p class="note">Dochovaný <code>table3_script.sh</code></p></div>
+        <div class="card">
+          <p><strong>Interní proměnné:</strong> <code>%mnote</code>, <code>%mchan</code>, <code>%mstat</code>, <code>%mvel</code>, <code>%life</code>.</p>
+          <p><strong>Arithmetic:</strong> pouze <code>+ - * /</code>, výhradně v <code>set</code>, <strong>short int</strong> &approx; &plusmn;32 000, bez mezer ve výrazu. <code>5/2</code> je <code>2</code>.</p>
+          <p><strong>Past:</strong> překlad hostname/service je pomalý &mdash; dovolený pro vstupy, ne pro výstupní příkazy v reálném čase.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9: Stavový automat -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IV. Table 3</div><div class="slide-num">10 / 27</div></div>
+    <h1 class="slide-title">Table 3 jako stavový automat</h1>
+    <div class="slide-content">
+      <table class="data">
+        <thead><tr><th>%video_mode</th><th>Aktéry</th><th>Cíl</th><th>Akce</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><code>pad1..5.sh</code></td><td><code>mididd</code>:9800</td><td>úder &rarr; skok na frame války v Zálivu</td></tr>
+          <tr><td>0</td><td><code>pads_kill.sh</code>, <code>slide_11.sh</code></td><td><code>serialdd</code>:9900, OPTO</td><td>11&times; posun Carouselu v 10 s intervalech</td></tr>
+        </tbody>
+      </table>
+      <ul>
+        <li>Síla úhozu <code>%mvel</code> 1&ndash;127 určuje větev choreografie; přechod mezi módy je řízen proměnnou v <code>logicdd</code>, nikoli lokálním stavem.</li>
+        <li>Smyčka <strong>922 s</strong>: <code>video_pl.sh</code> &rarr; 15 s &rarr; <code>table3_timeline.sh</code>.</li>
+        <li>Adresy framů v skriptech: <code>:1000</code>, <code>:3715</code>, <code>:8131</code>, zpětný chod <code>:64 rb</code>; v logu <code>:29082sepl</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 10: OPTO -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IV. OPTO</div><div class="slide-num">11 / 27</div></div>
+    <h1 class="slide-title">OPTO: dvě generace sběrnice</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div>
+          <p><strong>1997 &mdash; přímý bit-bang (LPT)</strong><br><code>echo -n "\232" &gt; /dev/lp1</code><br>Aktivní v logické 0; bit 6 (0x40) drží napájení. Rychlé, ale bez adresace a bez kontroly chyb.</p>
+          <p style="margin-top:1rem;"><strong>Později &mdash; Optomux / RS-422</strong><br><code>optodd -debug 1 -port 9800 -sdev cua1 -baud 9600</code><br>Převodník AC-7A, rovný DB-25, <strong>9600 baud</strong>. Desky: digitální <code>FE</code>, analogová <code>FD</code>.</p>
+        </div>
+        <div><pre><code>FEA      # power-up clear
+FEG7F    # piny 0-6 vystupy, 7 vstup
+FEK01    # aktivuj vystup 1
+FEL01    # deaktivuj vystup 1
+FDL01    # cti hodnotu (16 bit, decimal)
+# navratove kody:
+0 0 0    # OK
+-1 2 0   # spatny kontrolni soucet
+-7       # timeout / deska neodpovida</code></pre><p class="note">Dokumentace Randylla. Příkazy jsou case-sensitive; kontrolní součet doplňuje ovladač, ne actor. Forenzní skripty z roku 1997 používají pro diapozitivy <code>\354</code> a pulz <code>\345</code> &mdash; od dokumentovaných masek je odlišuje <strong>právě bit 6 (0x40, napájecí linka)</strong>; interpretace musí být ověřena na fyzické desce, ne odvozena z komentáře.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12: MIDI → LaserDisc -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IV. MIDI &rarr; LaserDisc</div><div class="slide-num">12 / 27</div></div>
+    <h1 class="slide-title">Mapování událostí</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Roland PAD-5: <strong>kanál 9</strong>, nota <code>0x23</code> = 35 decimal, velocity <code>%mvel</code> 1&ndash;127.</li>
+          <li><code>mididd</code>:9800 &rarr; <code>actor</code> &rarr; <code>serialdd</code>:9900 &rarr; Pioneer LaserDisc.</li>
+          <li>Přímé skoky na snímky místo lineárního přehrávání: <code>:1000 se pl</code>, <code>:3715 se pl</code>, <code>:8131 se pl</code>, <code>:64 rb</code>.</li>
+        </ul>
+        <p class="note-accent"><strong>Kritická vlastnost:</strong> adresovatelnost snímku umožnila jako uživatelský vstup změnit <em>pořadí</em> vyprávění, nejen jeho hlasitost.</p></div>
+        <div><pre><code>:5se1801pl      ; sleep 3
+:64 rb          ; sleep 29
+:1802se3200pl   ; sleep 46
+:3261se5551pl   ; sleep 76
+:5552se7973pl   ; sleep 80
+:7974se10303pl  ; sleep 67
+:16142se19010pl ; sleep 5
+:29082sepl      ; + 11x carousel / 10 s</code></pre><p class="note">Časová osa z <code>table3_script.sh</code></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 13: Forenze -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">V. Forenzní akvizice</div><div class="slide-num">13 / 27</div></div>
+    <h1 class="slide-title">Forenzní akvizice obrazu disku</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Připojení přes USB&ndash;IDE, <strong>bitová kopie</strong> přes <code>ddrescue</code> před jakýmkoli zásahem.</li>
+          <li>Obraz: Intel i386, Linux 2.0.x, netknutá instalace 1997/1998.</li>
+          <li>Nález: <code>actor1.c</code>, <code>optodd.c</code>, <code>mididd.c</code>, <code>usc/</code>, <code>minicom/PITT.TXT</code>.</li>
+          <li>Provozní logika: <code>/unicom/unicom.out</code>, <code>tail -f</code>; spouštění z <code>/etc/rc.d/rc.local</code>.</li>
+          <li>DOS konfigurace nesla <code>CR+LF</code>; v UNIXu se objevují <code>^M</code> &mdash; zdroj „záhadných“ chyb příkazů.</li>
+        </ul></div>
+        <div>
+          <div class="card"><h3>Co se nepodařilo</h3><p>Binárky pro <strong>SGI IRIX / MIPS</strong> (O2) nelze spustit na i386 ani v QEMU. Pokus o překlad <code>usc.c</code> na O2 končil chybami <code>cpp: unknown flag -Asystem(sgi)</code> a <code>parse error before '/'</code> &mdash; typická cizí ABI + cizí cpp.</p></div>
+          <div class="img-frame">
+            <img src="assets/analogove_archivy.jpg" alt="Analogové archivy">
+            <div class="img-caption">Analogové archivy, Agua Fria Road</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 14: QEMU -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">V. Emulace</div><div class="slide-num">14 / 27</div></div>
+    <h1 class="slide-title">Emulace jako metodický nástroj</h1>
+    <div class="slide-content">
+      <pre><code>qemu-system-i386 -hda friendlyfire_1998.img -m 64 -serial pty -parallel /dev/parport0</code></pre>
+      <div class="grid-2">
+        <div class="card"><h3>Co emulace zachránila</h3><ul>
+          <li>přesné časové konstanty a čekací cykly bez odhadování,</li>
+          <li>spustitelné démony v původním binárním formátu,</li>
+          <li>průchodnost paralelního portu k reléové desce.</li>
+        </ul></div>
+        <div class="card"><h3>Hranice metody</h3><ul>
+          <li>emuluje se <strong>i386</strong>, nikoli MIPS/IRIX,</li>
+          <li>timing LPT a ISA nelze považovat za hard-real-time,</li>
+          <li>výsledek je nutné křížově ověřit proti <code>PITT.TXT</code>.</li>
+        </ul></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15: PITT.TXT -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">V. Partitura</div><div class="slide-num">15 / 27</div></div>
+    <h1 class="slide-title">PITT.TXT jako partitura (8. 3. 1997)</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><pre><code>d08 for 1          # posun diaprojektoru
+5se1801pl          # seek na frame 5 &amp; play
+echo -n "\332" &gt; /dev/lp1   # clona nahoru
+wait 12            # 12 vterin
+echo -n "\300" &gt; /dev/lp1   # clona dolu
+29082sepl          # skok na frame 29082</code></pre><p class="note">Log komunikace z Minicomu</p></div>
+        <div><ul>
+          <li>Jediný dochovaný <strong>časový kód</strong> celé instalace.</li>
+          <li>Umožnil obnovit smyčku 922 s a body, kde úder na pad mění větev.</li>
+          <li>Bez tohoto souboru by byla rekonstrukce <em>novou prací</em>, nikoli restaurováním.</li>
+        </ul>
+        <p class="note-accent">Robustní je ten archiv, který ukládá <code>timing</code>, ne jen video.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 16: Trojí smrt -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">V. Selhání</div><div class="slide-num">16 / 27</div></div>
+    <h1 class="slide-title">Trojí smrt mediálního díla</h1>
+    <div class="slide-content">
+      <div class="grid-3">
+        <div class="card"><h3>1. Hardwarová</h3><p>Mechanická relé Opto 22, LaserDisc (nosič nevyrobitelný), ISA sběrnice, zatuhlé pneumatické ventily.</p></div>
+        <div class="card"><h3>2. Softwarová</h3><p>Jádro Linux 2.0.x, binárky SGI IRIX/MIPS, uzavřené ovladače, zaniklé služby v <code>/etc/services</code>.</p></div>
+        <div class="card"><h3>3. Kontextová</h3><p>Chybí partitura rytmu pístů; paměť tvůrce mizí rychleji než magnetická stopa (Woody, 2016: demence).</p></div>
+      </div>
+      <blockquote class="center">„Nelze zprovoznit, chybí LaserDisc a elektronika.“<cite>&mdash; verdikt kurátorů, 2015</cite></blockquote>
+      <p class="note-accent">Doktrína: zachovat tělo a senzorickou zkušenost; nahradit neudržitelné orgány otevřeným, trvanlivým systémem.</p>
+    </div>
+  </div>
+
+  <!-- 18: Relayboard -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VI. Nová relé deska</div><div class="slide-num">17 / 27</div></div>
+    <h1 class="slide-title">Charles Tuttle a SSD/SSR řešení</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Návrh a firmware: <strong>Charles Tuttle</strong>, 2016 &mdash; řešení založené na <strong>solid-state prvcích (SSD/SSR)</strong>, <code>relayboard/relayboard.ino</code>, GPLv2.</li>
+          <li>Řešení bylo <strong>předem konzultováno s Jakubem Hyblerem</strong> z realizačního týmu.</li>
+          <li><code>Serial.begin(115200)</code>; rámec <code>/ddddddd</code> = 8 znaků, 7 bitů.</li>
+          <li><code>'1'</code> &rarr; <code>HIGH</code>, <code>'2'</code> &rarr; <code>LOW</code>; piny 2&ndash;8.</li>
+          <li>50 ms inter-character timeout zahazuje neúplný rámec (<code>ser_timeo</code>).</li>
+          <li>Pin 5 (index 4) ovládá posun Carouselu pulzem <code>BUTT_TIME = 500 ms</code>.</li>
+        </ul></div>
+        <div><pre><code>if(char_i == 8){
+  Serial.println("8");
+  for(int i=0;i&lt;10;i++) Serial.print(mesg[i]);
+  char_i = 0;
+  activ();
+}
+void activ(){
+  for(int i=2,y=1;i&lt;9;i++,y++){
+    if(y==4){ if(mesg[y]=='1'){
+        digitalWrite(5,HIGH); proj_adv=1; } }
+    else if(mesg[y]=='1') digitalWrite(i,HIGH);
+    else if(mesg[y]=='2') digitalWrite(i,LOW);
+  }
+}</code></pre><p class="note-accent">Optomux měl kontrolní součet a adresu desky; zde máme délku rámce a timeout. Čitelnost stoupla, detekce chyb klesla.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 19: RPi vrstva -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VI. Řídící vrstva RPi</div><div class="slide-num">18 / 27</div></div>
+    <h1 class="slide-title">Řídící vrstva na Raspberry Pi</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><pre><code>stty -F /dev/ttyACM0 cs8 115200 ignbrk \
+ -brkint -icrnl -imaxbel -opost -onlcr \
+ -isig -icanon -iexten -echo -echoe \
+ -echok -echoctl -echoke noflsh -ixon \
+ -crtscts -hupcl</code></pre><p class="note"><code>master.sh</code>: <code>shieldsUp/Down</code>, <code>carouselOn/Off/Advance</code>, <code>allOff</code>. Vše v background subshellech &mdash; riziko race condition při rychlém volání.</p></div>
+        <div><ul>
+          <li><code>run.sh</code> spouští <code>omxplayer</code> a smyčku přes <code>cron</code>.</li>
+          <li>MIDI vstup: <code>aseqdump -p 20</code> &rarr; <code>parse.sh</code>.</li>
+          <li>Údržba: <code>autossh</code> reverzní tunel <code>-R 9999:localhost:22</code>.</li>
+          <li><code>D-Bus</code> session bus adresa čtena z <code>/tmp/omxplayerdbus.*</code>.</li>
+        </ul><p class="note-accent">Poznámka pro provoz: <code>sudo touch /forcefsck</code> v <code>run.sh</code> je historický artefakt, nikoli součást choreografie.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 20: Videový řetězec -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VI. Videový řetězec</div><div class="slide-num">19 / 27</div></div>
+    <h1 class="slide-title">NTSC DV &rarr; H.264 &rarr; D-Bus</h1>
+    <div class="slide-content">
+      <table class="data">
+        <thead><tr><th>Krok</th><th>Nástroj</th><th>Rozhodnutí</th></tr></thead>
+        <tbody>
+          <tr><td>master</td><td>NTSC DV (prokládaný)</td><td>nalezen na Agua Fria</td></tr>
+          <tr><td>deinterlace</td><td><code>yadif</code></td><td>odstranění prokladu před kompresí</td></tr>
+          <tr><td>kódování</td><td>H.264, nižší datový tok</td><td>zachování snímkové adresovatelnosti</td></tr>
+          <tr><td>přehrávání</td><td><code>omxplayer</code> (GPU, RPi)</td><td>hardwarová akcelerace</td></tr>
+          <tr><td>řízení</td><td>MPRIS <code>Seek</code>/<code>SetPosition</code>, &micro;s</td><td>odezva skoku &lt; 80 ms</td></tr>
+          <tr><td>reverse</td><td>předrenderovaná zpětná stopa</td><td>LaserDisc <code>:64 rb</code> nelze emulovat přímo</td></tr>
+        </tbody>
+      </table>
+      <p class="note center"><code>dbuscontrol.sh setposition 1801000</code> &harr; <code>dbuscontrol.sh pause</code></p>
+    </div>
+  </div>
+
+  <!-- 23: Zásah autorky -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VII. Zásah žijící autorky</div><div class="slide-num">20 / 27</div></div>
+    <h1 class="slide-title">Steina a mix: vytáhněte dialogy!</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Steina po zhlédnutí dema (2016): industriální hluk překrýval <strong>vojenské dialogy</strong>.</li>
+          <li>Zásah do <strong>gain staging</strong> mixu: hlasy operátorů a pilotů posunuty do popředí, bez titulků.</li>
+          <li>Estetické kritérium převážilo nad doslovnou věrností původnímu mixu &mdash; <em>autor má právo změnit dílo po 18 letech</em>.</li>
+          <li>Záznam rozhovoru (Zoom H2n, 1.&nbsp;8.&nbsp;2016): <code>vasulkas_brotherhood.opus</code>, 38:36.</li>
+        </ul></div>
+        <div class="img-frame">
+          <img src="assets/dum_vasulkovych_agua_fria.jpg" alt="Dům Vašulkových">
+          <div class="img-caption">Dům Vašulkových, Agua Fria Road, Santa Fe</div>
+        </div>
+      </div>
+      <div class="audio-player-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;"><strong style="color:var(--accent-cyan);font-family:var(--font-mono);">▶ 60 s ukázka: vasulka_interview_excerpt.opus</strong><span class="note">Zoom H2n, Santa Fe</span></div>
+        <audio controls preload="metadata" src="assets/vasulka_interview_excerpt.opus"></audio>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24: Autonomní provoz -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VII. Galerijní provoz</div><div class="slide-num">21 / 27</div></div>
+    <h1 class="slide-title">Autonomní galerijní provoz</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li><code>cron</code> &rarr; <code>run.sh</code>; <strong>8 hodin denně</strong> bez lidského zásahu.</li>
+          <li>Hlavní smyčka: <code>midiOff</code> &rarr; <code>pause</code>/<code>hidevideo</code> &rarr; <code>shieldsUp</code> &rarr; <code>carouselOn</code>.</li>
+          <li><code>seq 1 20</code>: <code>carouselAdvance</code> + <code>sleep 7</code> = 20 diapozitivů.</li>
+          <li><code>shieldsDown</code> &rarr; <code>carouselOff</code> &rarr; <code>unhidevideo</code> &rarr; <code>midiOn</code> &rarr; <code>sleep 60</code>.</li>
+          <li>Písty se na konci cyklu <strong>parkují</strong> &mdash; stavový automat nesmí skončit v napětí.</li>
+          <li class="note-red"><strong>Problematický uzel:</strong> lampa Carouselu odchází a náhrada se těžko shání; pro dlouhodobý galerijní provoz je historický diaprojektor málo vhodný.</li>
+        </ul></div>
+        <div class="img-frame">
+          <img src="assets/sklad_analogovy_video_hw_01.jpg" alt="Sklad s technikou">
+          <div class="img-caption">Sklad s technikou a vyřazeným analogovým video hardwarem</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 25: Špilberk -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VIII. Špilberk 2016</div><div class="slide-num">22 / 27</div></div>
+    <h1 class="slide-title">Friendly Fire a Light Revisited</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Retrospektiva <em>Mystery of Memory</em>, Muzeum města Brna &mdash; vystaveny <strong>Friendly Fire</strong> i <strong>Light Revisited</strong>.</li>
+          <li>Kurátorsky se na výstavě a realizaci podílel <strong>Tomáš Ruller</strong> (v repozitáři uváděn jako Tomas Ruller).</li>
+          <li>Zásadní podpora <strong>Jennifer Helia DeFelice</strong> (FaVU VUT): iniciátorka mise, starala se o chod instalace i provozní věci včetně návštěvy Vašulkových v Santa Fe a domlouvání detailů.</li>
+          <li><strong>Dichroická zrcadla</strong>: každé propouští/odráží &approx; 1/3 viditelného spektra (R, G, B).</li>
+          <li>Kužel šumu z <em>Noisefields</em> (1974) se štěpí na tři prostorově oddělené pulzující kruhy.</li>
+          <li>Stejná logika jako u UNICOMu: <strong>jeden vstup, více nezávislých výstupů</strong> synchronizovaných časem.</li>
+        </ul></div>
+        <div class="img-frame">
+          <img src="assets/sklad_analogovy_video_hw_02.jpg" alt="Sklad s technikou">
+          <div class="img-caption">Sklad s technikou a vyřazeným analogovým video hardwarem</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 26: Divák -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">VIII. Divák</div><div class="slide-num">23 / 27</div></div>
+    <h1 class="slide-title">Divák jako operátor zbraně</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li>Úder na Roland pad &rarr; <code>mididd</code> &rarr; <code>actor</code> &rarr; <code>serialdd</code> &rarr; skok videa + výstřel clon.</li>
+          <li>Carousel cvakne, nový terč se promítne na polopropustné zrcadlo; písty hlasitě syčí.</li>
+          <li><strong>Affectual programming</strong> (Russ Gritzo): systém nereaguje deterministicky 1:1, ale přes <strong>přetížení fronty a ztrátu paketů</strong> simuluje svéhlavý organismus.</li>
+          <li>Protiválečná sémantika: zbraňový systém se obrací proti vlastnímu operátorovi.</li>
+          <li><code>parse.sh</code> zpracovává pouze zprávy <code>Note on</code>; duplicita not 46/49 v dochovaném skriptu je zdokumentovaná vlastnost, nikoli chyba překladu.</li>
+        </ul></div>
+        <div>
+          <div class="img-frame">
+            <img src="assets/friendly_fire_table_16.png" alt="Náčrt stolu č. 3 Friendly Fire">
+            <div class="img-caption">Náčrt stolu č. 3 Friendly Fire</div>
+          </div>
+          <div class="img-frame">
+            <img src="assets/friendly_fire_transformations_16.png" alt="Transformační matice">
+            <div class="img-caption">Transformační matice reakcí stolu</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 27: Repozitář -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IX. Reprodukovatelnost</div><div class="slide-num">24 / 27</div></div>
+    <h1 class="slide-title">Co je veřejně reprodukovatelné</h1>
+    <div class="slide-content">
+      <div class="grid-2">
+        <div><ul>
+          <li><code>archive/</code>: původní kódy a skripty (<code>actor132.c</code>, <code>mididd150.c</code>, <code>serialdd170</code>, <code>picdd210.c</code>, <code>PITT.TXT</code>), zálohy uzlů <code>backup_all/</code>.</li>
+          <li><code>scripts/</code>: restaurátorská vrstva 2016 (<code>run.sh</code>, <code>master.sh</code>, <code>parse.sh</code>, <code>dbuscontrol.sh</code>).</li>
+          <li><code>relayboard/relayboard.ino</code>: firmware náhradní desky.</li>
+        </ul></div>
+        <div><ul>
+          <li><code>docs/</code>: Heinen 2014 (86 s.), katalog <em>The Brotherhood</em> (124 s.).</li>
+          <li><code>assets/vasulka_org/</code>: 181 obrázek ze 136 stránek, 6 stolů mapováno na uzly.</li>
+          <li>Licence: <strong>GPL</strong> pro kód, otevřená dokumentace pro kontext.</li>
+        </ul>
+        <p class="center"><a href="https://github.com/k0f/friendlyfire" target="_blank" style="color:var(--accent);font-family:var(--font-mono);">github.com/k0f/friendlyfire</a></p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 28: Afterlife -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IX. Odkaz</div><div class="slide-num">25 / 27</div></div>
+    <h1 class="slide-title">Život díla po roce 2016</h1>
+    <div class="slide-content">
+      <ul>
+        <li>Woody Vašulka zemřel <strong>20.&nbsp;12.&nbsp;2019</strong> v Santa Fe; Steina pokračuje v péči o archiv.</li>
+        <li><strong>Vasulka Chamber</strong>, Národní galerie Islandu, Reykjavík &mdash; dlouhodobá archivace digitálního i technického odkazu.</li>
+        <li><strong>Vasulka Kitchen Brno</strong> &mdash; brněnské pracoviště věnované odkazu Steiny a Woodyho Vašulkových.</li>
+        <li><strong>BERG Contemporary</strong>, Reykjavík 2024&ndash;2026: rozsáhlá obnova a výstava <em>Woody Vasulka: The Brotherhood</em>.</li>
+        <li>Mezinárodní konzervátorská sympozia ve spolupráci s institucemi typu <strong>Tate</strong> a <strong>LACMA</strong>: <em>The Brotherhood</em> jako referenční případ time-based media z 90. let.</li>
+      </ul>
+      <blockquote class="center">Archivovaný kód + emulace + citlivá náhrada hardware = funkční, nikoli mumifikovaná paměť.</blockquote>
+    </div>
+  </div>
+
+  <!-- 29: Poučení -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">IX. Poučení</div><div class="slide-num">26 / 27</div></div>
+    <h1 class="slide-title">Pět poučení pro praxi</h1>
+    <div class="slide-content">
+      <ol style="font-size:1.1rem;">
+        <li><strong>Imageujte první.</strong> <code>ddrescue</code> před jakýmkoli „opravováním“ zařízení.</li>
+        <li><strong>Emulujte dřív, než nahradíte.</strong> QEMU prozradil timing, který dokumentace neobsahovala.</li>
+        <li><strong>Uchovejte partituru.</strong> <code>PITT.TXT</code> má větší hodnotu než video soubor.</li>
+        <li><strong>Mapujte protokol, ne jen zapojení.</strong> Masky, porty, kontrolní součty, timeouty.</li>
+        <li><strong>Publikujte kód.</strong> Rekonstrukce je ověřitelná jen tehdy, kdy ji lze zopakovat.</li>
+      </ol>
+      <p class="center" style="font-family:var(--font-mono);color:var(--accent);font-size:1.2rem;">github.com/k0f/friendlyfire</p>
+    </div>
+  </div>
+
+  <!-- 30: Závěr -->
+  <div class="slide">
+    <div class="slide-header"><div class="slide-category">Závěr</div><div class="slide-num">27 / 27</div></div>
+    <div class="slide-content" style="justify-content:center;align-items:center;text-align:center;">
+      <h1 class="slide-title" style="font-size:2.6rem;">Děkuji za pozornost</h1>
+      <div class="card" style="max-width:640px;">
+        <h3 style="font-size:1.3rem;">Kryštof Pešek (kof)</h3>
+        <p>Mediální archeologie &middot; UNICOM &middot; forenze &middot; emulace</p>
+        <p class="note">Diskuse, dotazy, sdílení repository</p>
+        <p style="font-family:var(--font-mono);color:var(--text-dim);margin-top:1rem;">--τέχνη &amp; kof</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Presentation Controls & Progress -->
+<div id="controls">
+  <div>
+    <button class="nav-btn" id="prev-btn">◀ Předchozí [←]</button>
+    <button class="nav-btn" id="next-btn" style="margin-left:0.5rem;">Další [→ / Mezerník] ▶</button>
+  </div>
+  <div id="slide-indicator">01 / 27</div>
+  <div><button class="nav-btn" id="fullscreen-btn">[F] Celá obrazovka</button></div>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const progressBar = document.getElementById('progress-bar');
+  const slideIndicator = document.getElementById('slide-indicator');
+  const prevBtn = document.getElementById('prev-btn');
+  const nextBtn = document.getElementById('next-btn');
+  const fullscreenBtn = document.getElementById('fullscreen-btn');
+  let currentSlide = 0;
+  const totalSlides = slides.length;
+
+  function updateSlide(index) {
+    if (index < 0) index = 0;
+    if (index >= totalSlides) index = totalSlides - 1;
+    currentSlide = index;
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    const pct = ((currentSlide + 1) / totalSlides) * 100;
+    progressBar.style.width = pct + '%';
+    slideIndicator.textContent = `${String(currentSlide + 1).padStart(2,'0')} / ${String(totalSlides).padStart(2,'0')}`;
+  }
+  function nextSlide() { if (currentSlide < totalSlides - 1) updateSlide(currentSlide + 1); }
+  function prevSlide() { if (currentSlide > 0) updateSlide(currentSlide - 1); }
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+    else if (document.exitFullscreen) document.exitFullscreen();
+  }
+  window.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'VIDEO' || e.target.tagName === 'AUDIO') return;
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+    else if (e.key === 'Home') { e.preventDefault(); updateSlide(0); }
+    else if (e.key === 'End') { e.preventDefault(); updateSlide(totalSlides - 1); }
+    else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
+  });
+  nextBtn.addEventListener('click', nextSlide);
+  prevBtn.addEventListener('click', prevSlide);
+  fullscreenBtn.addEventListener('click', toggleFullscreen);
+  updateSlide(0);
+</script>
+</body>
+</html>

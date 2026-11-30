@@ -1,0 +1,707 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{czech}
+
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+% Typography & Colors — sdíleno s slides.tex (Solarized/VAŠULKA palette)
+\setsansfont{DejaVu Sans}
+\setmonofont{DejaVu Sans Mono}
+
+\definecolor{vasulkabg}{RGB}{18, 22, 28}
+\definecolor{vasulkatxt}{RGB}{230, 235, 245}
+\definecolor{vasulkaamber}{RGB}{245, 158, 11}
+\definecolor{vasulkared}{RGB}{239, 68, 68}
+\definecolor{vasulkagreen}{RGB}{16, 185, 129}
+\definecolor{vasulkacyan}{RGB}{6, 182, 212}
+\definecolor{vasulkacard}{RGB}{28, 34, 44}
+
+\setbeamercolor{background canvas}{bg=vasulkabg}
+\setbeamercolor{normal text}{fg=vasulkatxt}
+\setbeamercolor{title}{fg=vasulkaamber}
+\setbeamercolor{subtitle}{fg=vasulkatxt}
+\setbeamercolor{frametitle}{fg=vasulkaamber,bg=vasulkabg}
+\setbeamercolor{structure}{fg=vasulkaamber}
+\setbeamercolor{block title}{fg=vasulkabg,bg=vasulkaamber}
+\setbeamercolor{block body}{fg=vasulkatxt,bg=vasulkacard}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3ex,dp=1.5ex,leftskip=2ex,rightskip=2ex]{background canvas}%
+    \textcolor{gray}{\small Friendly Fire / odborná verze: UNICOM, forenze, emulace} \hfill
+    \textcolor{vasulkaamber}{\small \insertframenumber{} / \inserttotalframenumber}
+  \end{beamercolorbox}%
+  }%
+  \vskip0pt%
+}
+
+\lstset{
+  backgroundcolor=\color{vasulkacard},
+  basicstyle=\ttfamily\footnotesize\color{vasulkatxt},
+  keywordstyle=\color{vasulkaamber}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{vasulkagreen},
+  frame=single,
+  rulecolor=\color{gray},
+  breaklines=true,
+  showstringspaces=false
+}
+
+\title{\textbf{FRIENDLY FIRE}}
+\subtitle{Technická genealogie, forenzní rekonstrukce a emulace time-based media}
+\author{\textbf{Kryštof Pešek (kof)}}
+\institute{Odborná verze $\cdot$ Santa Fe 2016 $\rightarrow$ Špilberk 2016 $\cdot$ Listopad 2026}
+\date{}
+
+\begin{document}
+
+% 1 — Title
+\begin{frame}
+  \titlepage
+  \begin{center}
+    \small\textcolor{gray}{Pro konservátory, archiváře a systémové inženýry. Předpokládá se znalost POSIX, C a sériových sběrnic.}\\
+    \vspace{0.2cm}
+    \small\textcolor{gray}{--τέχνη \& kof}
+  \end{center}
+\end{frame}
+
+% 1b — The Brotherhood
+\begin{frame}{I. The Brotherhood (1990--1998): šest stolů, jeden systém}
+  \small
+  Premiéra: \textbf{NTT InterCommunication Center, Tokio, podzim 1998} -- jediné úplné uvedení cyklu vůbec -- za života Woodyho Vašulky. Jednotlivé stoly přitom vznikaly v \textbf{různých letech} v rozmezí 1990--1998, postupně, nikoli jako jeden synchronizovaný soubor.
+  \vspace{0.2cm}
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{vasulkaamber}{\textbf{Stůl}} & \textcolor{vasulkaamber}{\textbf{Uzel v \texttt{backup\_all/}}} & \textcolor{vasulkaamber}{\textbf{Technické tělo}} \\
+    \hline
+    T1 Translocations & \texttt{rails} & plotr $17\times17$, XY kamery, 20~ft kolejnice \\
+    T2 Automata & \texttt{automata} & RPT gyroskop, krychle $10\times10\times10$~ft \\
+    T3 Friendly Fire & \texttt{fire} & optický dělič, 5~pláten, 6~monitorů, PAD-5, LaserDisc \\
+    T4 Stealth & \texttt{picdd} + \texttt{rails} & tankové sedadlo, laser, wafer stroj \\
+    T5 Scribe & \texttt{scribe} & pneumatické rameno, OCR, světelné pero \\
+    T6 The Maiden & \texttt{maiden} & operační stůl, 12~solenoidů, el. housle \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.2cm}
+  \scriptsize\textcolor{vasulkacyan}{Dokumentace: \textbf{pouze T3}; ostatní stoly = kontext.}
+\end{frame}
+
+% 1c — Santa Fe
+\begin{frame}{I. Santa Fe 2016: kde se co našlo}
+  \small
+  Mise 15.~7.--2.~8.~2016; tři lokality vzdálené asi 15~minut jízdy.
+  \vspace{0.2cm}
+  \begin{columns}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Rodeo Road}
+        \footnotesize Pronajatý sklad: hliníková konstrukce stolu, většina funkčních dílů (pneumatika, MIDI kontrolér, řídící deska), bedny z Tokia 1998 a \textbf{plotnový disk i386 s Linuxem}. Hlavní riziko: zaměnit díly s ostatními pěti stoly.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{2. Ruffina Street}
+        \footnotesize Stará tovární hala: původní projekční plátna, kompresor, dočasná montážní dílna, zkušební provoz a noční ladění kódu. Sem se soustředila kompletace celého stolu.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{3. Agua Fria Road}
+        \footnotesize Dům Vašulkových: originální video na prokládaném NTSC DV, MIDI převodníky, chybějící kabely a archiv magnetických pásků. Steina zde zpřístupnila svou „živou paměť“.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering\small\textit{„Každý den začínal kávou na Agua Fria a končil v noci na Ruffina Street syčením vzduchu.“}
+\end{frame}
+
+% 1d — Inventář
+\begin{frame}{I. Inventář nálezu a technický stav}
+  \small
+  \begin{center}
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{vasulkaamber}{\textbf{Nález}} & \textcolor{vasulkaamber}{\textbf{Stav v roce 2016}} & \textcolor{vasulkaamber}{\textbf{Důsledek pro restauraci}} \\
+    \hline
+    HDD i386 / Linux 2.0.x & čitelný & \texttt{ddrescue} $\rightarrow$ QEMU \\
+    Opto 22 reléová deska & shořelá & Arduino + SSR \\
+    LaserDisc + disky & přehrávač existoval, nosič ztracen & RPi + H.264 \\
+    Pneumatika, písty & zatuhlé pouštním prachem & vyčištění, původní díly zachovány \\
+    Carousel 35~mm & funkční, ale lampa odchází & riziko pro 8~h provoz \\
+    \texttt{PITT.TXT} & mezi útržky dokumentace & partitura smyčky 922~s \\
+    Přepravní bedny & 3~ks, celkem 67~kg & Albuquerque $\rightarrow$ Brno \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \scriptsize\textcolor{vasulkared}{\textbf{Riziko:} lampa Carouselu odchází, náhrada těžko dostupná -- pro 8~h provoz nevhodná.}
+\end{frame}
+
+% 1e — Metoda
+\begin{frame}{I. Metoda: živí autoři jako pramen}
+  \scriptsize
+  \begin{columns}
+    \begin{column}{0.53\textwidth}
+      \begin{itemize}
+        \item Nešlo o uzavřenou dokumentaci, ale o \textbf{zdlouhavé sondování kusých stop}: bedny, útržky poznámek, kabely.
+        \item \textbf{Woody} znal inženýrskou logiku pístů; cesty v souborovém systému se mu ztrácely.
+        \item \textbf{Steina} = živý index: věděla, která optika je v které krabici a co chybí.
+        \item Kontakt na \textbf{technický tým} (zejm. \textbf{Bruce Hamilton}) doplnil detaily, jež dokumentace nezachytila.
+        \item Živý autor může dílo po 18~letech \textbf{změnit}; dokumentace jen konstatuje.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \includegraphics[width=0.6\textwidth]{assets/steina_a_woody_2016.jpg}
+      \vspace{0.04cm}\\
+      \textcolor{gray}{Steina a Woody Vašulkovi, Santa Fe 2016}
+      \vspace{0.12cm}
+      \begin{block}{Dokumentace vs. živý pramen}
+        \footnotesize Heinen (2014): \textit{The Brotherhood} vznikla z \textit{Automaty}, šest „movements"; \textbf{jedinou úplnou sestavu} zachytilo Tokio 1998. Neříká však, \textit{jak} se stroj choval.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \textcolor{gray}{Pramen: Joey Heinen, \textit{Archiving The Brotherhood: Proposing a Technical Genealogy for Time-Based Works}, MA thesis, MIAP, NYU, 2014.}\\
+  \textcolor{vasulkacyan}{Celý rozhovor 2016: \url{https://archive.org/details/vasulkasInterview2016}}
+\end{frame}
+
+% 2 — Teze
+\begin{frame}{II. Teze: co přesně rekonstruujeme}
+  \begin{block}{Pracovní definice}
+    Autenticita instalace není vlastnost nosiče, ale \textbf{schopnost reprodukovat choreografii vztahů} mezi signálem, strojem a divákem. Nosič je zaměnitelný; \textit{timing} a sémantika protokolu nikoli.
+  \end{block}
+  \vspace{0.3cm}
+  \begin{columns}
+    \begin{column}{0.32\textwidth}
+      \textcolor{vasulkaamber}{\textbf{Hardware}}\\
+      \small Mechanika, pneumatika, optika, relé. Fyzická náhrada pokud možno v původním boxu.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textcolor{vasulkaamber}{\textbf{Software}}\\
+      \small Démoni, protokoly, bitové masky. Emulace před migrací; zdrojový kód jako primární pramen.
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \textcolor{vasulkaamber}{\textbf{Partitura}}\\
+      \small \texttt{PITT.TXT}, časové konstanty, větvení. Bez ní je i funkční stroj pouze atrapou.
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \footnotesize\textcolor{gray}{Pramen: Joey Heinen, \textit{Archiving The Brotherhood: Proposing a Technical Genealogy for Time-Based Works}, MA thesis, MIAP, New York University, 2014 (86~s.).}
+\end{frame}
+
+% 3 — Genealogie
+\begin{frame}{III. Tři generace řídicího systému}
+  \small
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \textbf{INTERCOM} $\rightarrow$ \textbf{MIDICOM} $\rightarrow$ \textbf{UNICOM} (1996--1998).
+        \item Finální verze: distribuovaná architektura pro \textbf{Linux/i386}, jazyk C, autoři \textbf{R. Gritzo} a \textbf{Bruce Hamilton}.
+        \item Koncept \textit{actoru}: malý klient, který posílá příkazy ovladačům a sdílí globální proměnné přes blackboard.
+        \item Uzel \texttt{jonah} jako centrála; samostatné uzly \texttt{automata}, \texttt{fire}, \texttt{maiden}, \texttt{rails}, \texttt{scribe}.
+        \item Dochovaná verze \texttt{actor132.c} z~20.~5.~1998, linkovaná s \texttt{libgdbm}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Adresace v pramenech}
+        \footnotesize
+        Původní skripty: \texttt{192.168.2.3} (logicdd), \texttt{192.168.2.14} (serialdd).\\
+        Pozdější dokumentace stolu~3: \texttt{10.5.1.15}.\\
+        \vspace{0.15cm}
+        \textit{Poznámka: rozdíl adres je nutné chápat jako dvě fáze nasazení, ne jako chybu.}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 4 — Blackboard
+\begin{frame}{III. UNICOM jako blackboard architektura}
+  \small
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{vasulkaamber}{\textbf{Démon}} & \textcolor{vasulkaamber}{\textbf{Port / device}} & \textcolor{vasulkaamber}{\textbf{Úloha}} \\
+    \hline
+    \texttt{logicdd101} & 9850 & sdílená tabule: \texttt{\%video\_mode}, \texttt{\%mnote}, \texttt{\%mvel} \\
+    \texttt{mididd150} & 9800 & MIDI události z Roland PAD-5, kanál 9 \\
+    \texttt{serialdd170} & 9900 & RS-232 LaserDisc: seek, play, reverse \\
+    \texttt{optodd} / \texttt{opto22dd} & LPT / RS-422 & relé Opto 22, clony, karusel \\
+    \texttt{picdd210} & sériová / TCP & krokové motory, PIC, RPT hlavice \\
+    \texttt{actor1} & klienti & choreografie, vzájemné \texttt{kill} podle PID \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \begin{itemize}
+    \item \texttt{CHANNEL.CFG} mapuje fyzické porty na UNIXová jména: \texttt{cua0} = COM1 (MIDI), \texttt{cua3} = COM4 (LaserDisc), \texttt{lp1} = LPT1 (OPTO). Jména jsou case-sensitive.
+    \item Od verze 1.1 aktér generuje \texttt{/var/run/actor.[jméno].pid} pro automatizované ukončování.
+  \end{itemize}
+\end{frame}
+
+% 5 — DSL
+\begin{frame}[fragile]{III. DSL aktéru 1.1 (Gritzo, 5.~3.~1998)}
+  \begin{columns}
+    \begin{column}{0.52\textwidth}
+\begin{lstlisting}[language=bash,caption=Dochovaný table3\_script.sh]
+./actor1 -d1 -n table3_script -h 192.168.2.3 -p 9850 << CONFIG
+localhost 0 immediate
+   init_delay 0
+   loop_delay 0
+   iterations 0
+   end
+   shell /bin/echo -n "\332" >/dev/lp1
+   set video_mode 1
+   192.168.2.14 9900 :5se1801pl\r
+CONFIG
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \footnotesize
+      \textbf{Interní proměnné:}\\
+      \texttt{\%mnote}, \texttt{\%mchan}, \texttt{\%mstat}, \texttt{\%mvel}, \texttt{\%life}.\\
+      \vspace{0.2cm}
+      \textbf{Arithmetic:} pouze \texttt{+ - * /}, výhradně v \texttt{set}, \textbf{short int} $\approx \pm32\,000$, bez mezer ve výrazu. \texttt{5/2} je \texttt{2}.\\
+      \vspace{0.2cm}
+      \textbf{Past:} překlad hostname/service je pomalý — dovolený pro vstupy, ne pro výstupní příkazy v reálném čase.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 6 — Stavový automat
+\begin{frame}{IV. Table 3 jako stavový automat}
+  \small
+  \begin{center}
+  \begin{tabular}{@{}llll@{}}
+    \hline
+    \textcolor{vasulkaamber}{\textbf{\%video\_mode}} & \textcolor{vasulkaamber}{\textbf{Aktéry}} & \textcolor{vasulkaamber}{\textbf{Cíl}} & \textcolor{vasulkaamber}{\textbf{Akce}} \\
+    \hline
+    1 & \texttt{pad1..5.sh} & \texttt{mididd}:9800 & úder $\rightarrow$ skok na frame války v Zálivu \\
+    0 & \texttt{pads\_kill.sh}, \texttt{slide\_11.sh} & \texttt{serialdd}:9900, OPTO & 11$\times$ posun Carouselu v 10~s intervalech \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Síla úhozu \texttt{\%mvel} $1$--$127$ určuje větev choreografie; přechod mezi módy je řízen proměnnou v \texttt{logicdd}, nikoli lokálním stavem.
+    \item Smyčka \textbf{922~s}: \texttt{video\_pl.sh} $\rightarrow$ 15~s $\rightarrow$ \texttt{table3\_timeline.sh}.
+    \item Adresy framů v skriptech: \texttt{:1000}, \texttt{:3715}, \texttt{:8131}, zpětný chod \texttt{:64 rb}; v logu \texttt{:29082sepl}.
+  \end{itemize}
+\end{frame}
+
+% 7 — Optomux
+\begin{frame}[fragile]{IV. OPTO: dvě generace sběrnice}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \footnotesize
+      \textbf{1997 -- přímý bit-bang (LPT)}\\
+      \texttt{echo -n "$\backslash$232" > /dev/lp1}\\
+      Aktivní v~logické~0; bit~6 ($0x40$) drží napájení. Rychlé, ale bez adresace a bez kontroly chyb.\\
+      \vspace{0.25cm}
+      \textbf{Později -- Optomux / RS-422}\\
+      \texttt{optodd -debug 1 -port 9800 -sdev cua1 -baud 9600}\\
+      Převodník AC-7A, rovný DB-25, \textbf{9600~baud}. Desky: digitální \texttt{FE}, analogová \texttt{FD}.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+\begin{lstlisting}[language=bash,caption=Optomux (dokumentace Randylla)]
+FEA      # power-up clear
+FEG7F    # piny 0-6 vystupy, 7 vstup
+FEK01    # aktivuj vystup 1
+FEL01    # deaktivuj vystup 1
+FDL01    # cti hodnotu (16 bit, decimal)
+# navratove kody:
+0 0 0    # OK
+-1 2 0   # spatny kontrolni soucet
+-7       # timeout / deska neodpovida
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \footnotesize\textcolor{gray}{Příkazy Optomuxu jsou case-sensitive; kontrolní součet doplňuje ovladač, ne actor. Forenzní skripty z~roku~1997 používají pro diapozitivy \texttt{$\backslash$354} a pulz \texttt{$\backslash$345} -- od dokumentovaných masek je odlišuje \textbf{právě bit 6} ($0x40$, napájecí linka); interpretace musí být ověřena na fyzické desce, ne odvozena z komentáře.}
+\end{frame}
+
+% 9 — MIDI / LaserDisc
+\begin{frame}[fragile]{IV. MIDI $\rightarrow$ LaserDisc: mapování událostí}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Roland PAD-5: \textbf{kanál 9}, nota \texttt{0x23} = 35 decimal, velocity \texttt{\%mvel} $1$--$127$.
+        \item \texttt{mididd}:9800 $\rightarrow$ \texttt{actor} $\rightarrow$ \texttt{serialdd}:9900 $\rightarrow$ Pioneer LaserDisc.
+        \item Přímé skoky na snímky místo lineárního přehrávání: \texttt{:1000 se pl}, \texttt{:3715 se pl}, \texttt{:8131 se pl}, \texttt{:64 rb}.
+      \end{itemize}
+      \vspace{0.25cm}
+      \footnotesize\textcolor{vasulkaamber}{\textbf{Kritická vlastnost:} adresovatelnost snímku umožnila jako uživatelský vstup změnit \textit{pořadí} vyprávění, nejen jeho hlasitost.}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+\begin{lstlisting}[language=bash,caption=Časová osa z table3\_script.sh]
+:5se1801pl      ; sleep 3
+:64 rb          ; sleep 29
+:1802se3200pl   ; sleep 46
+:3261se5551pl   ; sleep 76
+:5552se7973pl   ; sleep 80
+:7974se10303pl  ; sleep 67
+:16142se19010pl ; sleep 5
+:29082sepl      ; + 11x carousel / 10 s
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 10 — Forenze
+\begin{frame}{V. Forenzní akvizice obrazu disku}
+  \begin{columns}
+    \begin{column}{0.52\textwidth}
+      \small
+      \begin{itemize}
+        \item Připojení přes USB--IDE, \textbf{bitová kopie} přes \texttt{ddrescue} před jakýmkoli zásahem.
+        \item Obraz: Intel i386, Linux 2.0.x, netknutá instalace 1997/1998.
+        \item Nález: \texttt{actor1.c}, \texttt{optodd.c}, \texttt{mididd.c}, \texttt{usc/}, \texttt{minicom/PITT.TXT}.
+        \item Provozní logika: \texttt{/unicom/unicom.out}, \texttt{tail -f}; spouštění z \texttt{/etc/rc.d/rc.local}.
+        \item DOS konfigurace nesla \texttt{CR+LF}; v UNIXu se objevují \texttt{$\hat{}$M} -- zdroj „záhadných“ chyb příkazů.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Co se nepodařilo}
+        \small Binárky pro \textbf{SGI IRIX / MIPS} (O2) nelze spustit na i386 ani v QEMU. Pokus o překlad \texttt{usc.c} na O2 končil chybami \texttt{cpp: unknown flag -Asystem(sgi)} a \texttt{parse error before '/'} -- typická cizí ABI + cizí cpp.
+      \end{block}
+      \vspace{0.1cm}
+      \centering
+      \includegraphics[width=0.88\textwidth]{assets/analogove_archivy.jpg}
+      \vspace{0.05cm}
+      \scriptsize\textcolor{gray}{Analogové archivy, Agua Fria Road}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 11 — QEMU
+\begin{frame}[fragile]{V. Emulace jako metodický nástroj}
+\begin{lstlisting}[language=bash,caption=Rekonstrukce prostředí 1998]
+qemu-system-i386 -hda friendlyfire_1998.img -m 64 -serial pty -parallel /dev/parport0
+\end{lstlisting}
+  \vspace{0.3cm}
+  \small
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \textbf{Co emulace zachránila:}\\
+      \begin{itemize}
+        \item přesné časové konstanty a čekací cykly bez odhadování,
+        \item spustitelné démony v původním binárním formátu,
+        \item průchodnost paralelního portu k reléové desce.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Hranice metody:}\\
+      \begin{itemize}
+        \item emuluje se \textbf{i386}, nikoli MIPS/IRIX,
+        \item timing LPT a ISA nelze považovat za hard-real-time,
+        \item výsledek je nutné křížově ověřit proti \texttt{PITT.TXT}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 12 — PITT.TXT
+\begin{frame}[fragile]{V. PITT.TXT jako partitura (8.~3.~1997)}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+\begin{lstlisting}[language=bash,caption=Log komunikace z Minicomu]
+d08 for 1          # posun diaprojektoru
+5se1801pl          # seek na frame 5 & play
+echo -n "\332" > /dev/lp1   # clona nahoru
+wait 12            # 12 vterin
+echo -n "\300" > /dev/lp1   # clona dolu
+29082sepl          # skok na frame 29082
+\end{lstlisting}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item Jediný dochovaný \textbf{časový kód} celé instalace.
+        \item Umožnil obnovit smyčku 922~s a body, kde úder na pad mění větev.
+        \item Bez tohoto souboru by byla rekonstrukce \textit{novou prací}, nikoli restaurováním.
+      \end{itemize}
+      \vspace{0.2cm}
+      \footnotesize\textcolor{vasulkaamber}{Robustní je ten archiv, který ukládá \texttt{timing}, ne jen video.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 13 — Selhání
+\begin{frame}{V. Trojí smrt mediálního díla}
+  \begin{columns}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Hardwarová}
+        \small Mechanická relé Opto~22, LaserDisc (nosič nevyrobitelný), ISA sběrnice, zatuhlé pneumatické ventily.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{2. Softwarová}
+        \small Jádro Linux 2.0.x, binárky SGI IRIX/MIPS, uzavřené ovladače, zaniklé služby v \texttt{/etc/services}.
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{3. Kontextová}
+        \small Chybí partitura rytmu pístů; paměť tvůrce mizí rychleji než magnetická stopa (Woody, 2016: demence).
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering\textit{„Nelze zprovoznit, chybí LaserDisc a elektronika.“} \footnotesize\textcolor{gray}{-- verdikt kurátorů, 2015}\\
+  \vspace{0.2cm}
+  \centering\footnotesize\textcolor{vasulkacyan}{Doktrína: zachovat tělo a senzorickou zkušenost; nahradit neudržitelné orgány otevřeným, trvanlivým systémem.}
+\end{frame}
+
+% 15 — Relayboard
+\begin{frame}[fragile]{VI. Nová relé deska: Charles Tuttle a SSD/SSR řešení}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Návrh a firmware: \textbf{Charles Tuttle}, 2016 -- jeho řešení založené na \textbf{solid-state prvcích (SSD/SSR)}, \texttt{relayboard/relayboard.ino}, GPLv2.
+        \item Řešení bylo \textbf{předem konzultováno s Jakubem Hyblerem} z realizačního týmu.
+        \item \texttt{Serial.begin(115200)}; rámec \texttt{/ddddddd} = 8~znaků, 7~bitů.
+        \item \texttt{'1'} $\rightarrow$ \texttt{HIGH}, \texttt{'2'} $\rightarrow$ \texttt{LOW}; piny~2--8.
+        \item 50~ms inter-character timeout zahazuje neúplný rámec (\texttt{ser\_timeo}).
+        \item Pin~5 (index~4) ovládá posun Carouselu pulzem \texttt{BUTT\_TIME = 500~ms}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+\begin{lstlisting}[language=C,caption=Mapování rámce v relayboard.ino]
+if(char_i == 8){
+  Serial.println("8");
+  for(int i=0;i<10;i++) Serial.print(mesg[i]);
+  char_i = 0;
+  activ();
+}
+void activ(){
+  for(int i=2,y=1;i<9;i++,y++){
+    if(y==4){ if(mesg[y]=='1'){
+        digitalWrite(5,HIGH); proj_adv=1; } }
+    else if(mesg[y]=='1') digitalWrite(i,HIGH);
+    else if(mesg[y]=='2') digitalWrite(i,LOW);
+  }
+}
+\end{lstlisting}
+    \end{column}
+  \end{columns}
+  \vspace{0.1cm}
+  \footnotesize\textcolor{vasulkaamber}{Výměna: Optomux měl kontrolní součet a adresu desky; zde máme délku rámce a timeout. Čitelnost stoupla, detekce chyb klesla.}
+\end{frame}
+
+% 16 — RPi vrstva
+\begin{frame}[fragile]{VI. Řídící vrstva na Raspberry Pi}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+\begin{lstlisting}[language=bash,caption=scripts/README.md -- raw režim linky]
+stty -F /dev/ttyACM0 cs8 115200 ignbrk \
+ -brkint -icrnl -imaxbel -opost -onlcr \
+ -isig -icanon -iexten -echo -echoe \
+ -echok -echoctl -echoke noflsh -ixon \
+ -crtscts -hupcl
+\end{lstlisting}
+      \footnotesize \texttt{master.sh}: \texttt{shieldsUp/Down}, \texttt{carouselOn/Off/Advance}, \texttt{allOff}. Vše v \textbf{background subshellech} -- riziko race condition při rychlém volání (viz README).
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item \texttt{run.sh} spouští \texttt{omxplayer} a smyčku přes \texttt{cron}.
+        \item MIDI vstup: \texttt{aseqdump -p 20} $\rightarrow$ \texttt{parse.sh}.
+        \item Údržba: \texttt{autossh} reverzní tunel \texttt{-R 9999:localhost:22}.
+        \item \texttt{D-Bus} session bus adresa čtena z \texttt{/tmp/omxplayerdbus.*}.
+      \end{itemize}
+      \vspace{0.2cm}
+      \footnotesize\textcolor{vasulkaamber}{Poznámka pro provoz: \texttt{sudo touch /forcefsck} v \texttt{run.sh} je historický artefakt, nikoli součást choreografie.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 17 — Video
+\begin{frame}{VI. Videový řetězec: NTSC DV $\rightarrow$ H.264 $\rightarrow$ D-Bus}
+  \small
+  \begin{center}
+  \begin{tabular}{@{}lll@{}}
+    \hline
+    \textcolor{vasulkaamber}{\textbf{Krok}} & \textcolor{vasulkaamber}{\textbf{Nástroj}} & \textcolor{vasulkaamber}{\textbf{Rozhodnutí}} \\
+    \hline
+    master & NTSC DV (prokládaný) & nalezen na Agua Fria \\
+    deinterlace & \texttt{yadif} & odstranění prokladu před kompresí \\
+    kódování & H.264, nižší datový tok & zachování snímkové adresovatelnosti \\
+    přehrávání & \texttt{omxplayer} (GPU, RPi) & hardwarová akcelerace \\
+    řízení & MPRIS \texttt{Seek}/\texttt{SetPosition}, $\mu$s & odezva skoku $<80$~ms \\
+    reverse & předrenderovaná zpětná stopa & LaserDisc \texttt{:64 rb} nelze emulovat přímo \\
+    \hline
+  \end{tabular}
+  \end{center}
+  \vspace{0.25cm}
+  \footnotesize\texttt{dbuscontrol.sh setposition 1801000} \quad $\leftrightarrow$ \quad \texttt{dbuscontrol.sh pause}
+\end{frame}
+
+% 20 — Zvuk
+\begin{frame}{VII. Zásah žijící autorky do mixu}
+  \small
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Steina po zhlédnutí dema (2016): industriální hluk překrýval \textbf{vojenské dialogy}.
+        \item Zásah do \textbf{gain staging} mixu: hlasy operátorů a pilotů posunuty do popředí, bez titulků.
+        \item Estetické kritérium převážilo nad doslovnou věrností původnímu mixu -- \textit{autor má právo změnit dílo po 18~letech}.
+        \item Záznam rozhovoru (Zoom H2n, 1.~8.~2016): \texttt{vasulkas\_brotherhood.opus}, 38:36.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{assets/dum_vasulkovych_agua_fria.jpg}
+      \vspace{0.2cm}
+      \scriptsize\textcolor{gray}{Dům Vašulkových, Agua Fria Road, Santa Fe}
+    \end{column}
+  \end{columns}
+  \vspace{0.2cm}
+  \centering\small\textcolor{vasulkaamber}{[60~s ukázka: \texttt{assets/vasulka\_interview\_excerpt.opus}]}
+\end{frame}
+
+% 21 — Provoz
+\begin{frame}{VII. Autonomní galerijní provoz}
+  \small
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item \texttt{cron} $\rightarrow$ \texttt{run.sh}; \textbf{8~hodin denně} bez lidského zásahu.
+        \item Hlavní smyčka: \texttt{midiOff} $\rightarrow$ \texttt{pause}/\texttt{hidevideo} $\rightarrow$ \texttt{shieldsUp} $\rightarrow$ \texttt{carouselOn}.
+        \item \texttt{seq 1 20}: \texttt{carouselAdvance} + \texttt{sleep 7} = 20~diapozitivů.
+        \item \texttt{shieldsDown} $\rightarrow$ \texttt{carouselOff} $\rightarrow$ \texttt{unhidevideo} $\rightarrow$ \texttt{midiOn} $\rightarrow$ \texttt{sleep 60}.
+        \item Písty se na konci cyklu \textbf{parkují} -- stavový automat nesmí skončit v napětí.
+        \item \textcolor{vasulkared}{\textbf{Problematický uzel:} lampa Carouselu odchází a náhrada se těžko shání; pro dlouhodobý galerijní provoz je historický diaprojektor málo vhodný.}
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \includegraphics[height=0.55\textheight,width=\textwidth,keepaspectratio]{assets/sklad_analogovy_video_hw_01.jpg}
+      \vspace{0.2cm}
+      \scriptsize\textcolor{gray}{Sklad s technikou a vyřazeným analogovým video hardwarem}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 22 — Light Revisited
+\begin{frame}{VIII. Špilberk 2016: Friendly Fire a Light Revisited}
+  \footnotesize
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Retrospektiva \textit{Mystery of Memory}, Muzeum města Brna -- vystaveny \textbf{Friendly Fire} i \textbf{Light Revisited}.
+        \item Kurátorsky se na výstavě a realizaci podílel \textbf{Tomáš Ruller} (v repozitáři uváděn jako Tomas Ruller).
+        \item Zásadní podpora \textbf{Jennifer Helia DeFelice} (FaVU VUT): iniciátorka mise, starala se o chod instalace i provozní věci včetně návštěvy Vašulkových v Santa Fe a domlouvání detailů.
+        \item \textbf{Dichroická zrcadla}: každé propouští/odráží $\approx 1/3$ viditelného spektra (R, G, B).
+        \item Kužel šumu z \textit{Noisefields} (1974) se štěpí na tři prostorově oddělené pulzující kruhy.
+        \item Stejná logika jako u UNICOMu: \textbf{jeden vstup, více nezávislých výstupů} synchronizovaných časem.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \includegraphics[height=0.5\textheight,width=\textwidth,keepaspectratio]{assets/sklad_analogovy_video_hw_02.jpg}
+      \vspace{0.2cm}
+      \scriptsize\textcolor{gray}{Sklad s technikou a vyřazeným analogovým video hardwarem}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 23 — Divák
+\begin{frame}{VIII. Divák jako operátor zbraně}
+  \small
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Úder na Roland pad $\rightarrow$ \texttt{mididd} $\rightarrow$ \texttt{actor} $\rightarrow$ \texttt{serialdd} $\rightarrow$ skok videa + výstřel clon.
+        \item Carousel cvakne, nový terč se promítne na polopropustné zrcadlo; písty hlasitě syčí.
+        \item \textbf{Affectual programming} (Russ Gritzo): systém nereaguje deterministicky~1:1, ale přes \textbf{přetížení fronty a ztrátu paketů} simuluje svéhlavý organismus.
+        \item Protiválečná sémantika: zbraňový systém se obrací proti vlastnímu operátorovi.
+        \item \texttt{parse.sh} zpracovává pouze zprávy \texttt{Note on}; duplicita not 46/49 v dochovaném skriptu je zdokumentovaná vlastnost, nikoli chyba překladu.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \centering
+      \includegraphics[height=0.3\textheight,width=\textwidth,keepaspectratio]{assets/friendly_fire_table_16.png}
+      \vspace{0.08cm}
+      \scriptsize\textcolor{gray}{Náčrt stolu č.~3 Friendly Fire}\\
+      \vspace{0.2cm}
+      \includegraphics[height=0.28\textheight,width=\textwidth,keepaspectratio]{assets/friendly_fire_transformations_16.png}
+      \vspace{0.08cm}
+      \scriptsize\textcolor{gray}{Transformační matice reakcí stolu}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 24 — Repozitář
+\begin{frame}{IX. Co je veřejně reprodukovatelné}
+  \small
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{itemize}
+        \item \texttt{archive/}: původní kódy a skripty (\texttt{actor132.c}, \texttt{mididd150.c}, \texttt{serialdd170}, \texttt{picdd210.c}, \texttt{PITT.TXT}), zálohy uzlů \texttt{backup\_all/}.
+        \item \texttt{scripts/}: restaurátorská vrstva 2016 (\texttt{run.sh}, \texttt{master.sh}, \texttt{parse.sh}, \texttt{dbuscontrol.sh}).
+        \item \texttt{relayboard/relayboard.ino}: firmware náhradní desky.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{itemize}
+        \item \texttt{docs/}: Heinen 2014 (86~s.), katalog \textit{The Brotherhood} (124~s.).
+        \item \texttt{assets/vasulka\_org/}: 181~obrázků ze 136~stránek, 6~stolů mapováno na uzly.
+        \item Licence: \textbf{GPL} pro kód, otevřená dokumentace pro kontext.
+      \end{itemize}
+      \vspace{0.25cm}
+      \centering\footnotesize\texttt{\textcolor{vasulkaamber}{github.com/k0f/friendlyfire}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 25 — Afterlife
+\begin{frame}{IX. Život díla po roce 2016}
+  \small
+  \begin{itemize}
+    \item Woody Vašulka zemřel \textbf{20.~12.~2019} v Santa Fe; Steina pokračuje v péči o archiv.
+    \item \textbf{Vasulka Chamber}, Národní galerie Islandu, Reykjavík -- dlouhodobá archivace digitálního i technického odkazu.
+    \item \textbf{Vasulka Kitchen Brno} -- brněnské pracoviště věnované odkazu Steiny a Woodyho Vašulkových.
+    \item \textbf{BERG Contemporary}, Reykjavík 2024--2026: rozsáhlá obnova a výstava \textit{Woody Vasulka: The Brotherhood}.
+    \item Mezinárodní konzervátorská sympozia ve spolupráci s institucemi typu \textbf{Tate} a \textbf{LACMA}: \textit{The Brotherhood} jako referenční případ time-based media z 90.~let.
+  \end{itemize}
+  \vspace{0.25cm}
+  \centering\small\textit{Archivovaný kód + emulace + citlivá náhrada hardware = funkční, nikoli mumifikovaná paměť.}
+\end{frame}
+
+% 26 — Poučení
+\begin{frame}{IX. Pět poučení pro praxi}
+  \begin{enumerate}
+    \item \textbf{Imageujte první.} \texttt{ddrescue} před jakýmkoli „opravováním“ zařízení.
+    \item \textbf{Emulujte dřív, než nahradíte.} QEMU prozradil timing, který dokumentace neobsahovala.
+    \item \textbf{Uchovejte partituru.} \texttt{PITT.TXT} má větší hodnotu než video soubor.
+    \item \textbf{Mapujte protokol, ne jen zapojení.} Masky, porty, kontrolní součty, timeouty.
+    \item \textbf{Publikujte kód.} Rekonstrukce je ověřitelná jen tehdy, kdy ji lze zopakovat.
+  \end{enumerate}
+  \vspace{0.3cm}
+  \centering\large\texttt{\textcolor{vasulkaamber}{github.com/k0f/friendlyfire}}
+\end{frame}
+
+% 27 — Závěr
+\begin{frame}{Děkuji za pozornost}
+  \begin{center}
+    \begin{block}{Kryštof Pešek (kof)}
+      \centering
+      Mediální archeologie $\cdot$ UNICOM $\cdot$ forenze $\cdot$ emulace\\
+      \vspace{0.2cm}
+      \small Diskuse, dotazy, sdílení repository\\
+      \vspace{0.3cm}
+      \footnotesize\texttt{--τέχνη \& kof}
+    \end{block}
+  \end{center}
+\end{frame}
+
+\end{document}
